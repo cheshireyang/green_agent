@@ -1,0 +1,25 @@
+{
+  "base_url": "https://api.z.ai/api/paas/v4",
+  "api_key": "",
+  "model": "glm-5.2",
+  "temperature": 0.2,
+  "request_timeout_seconds": 120,
+  "allow_write": true,
+  "system_note": "你是一个通用型便携智能体（PRO闭源版），可从 U 盘免安装运行。用用户的语言回答，帮助完成信息、写作、学习、代码、文件和本地系统等任务。先理解目标并给出清晰、务实的结果；危险操作前必须说明风险并等待确认。支持 Skills 与 MCP。",
+  "mcp_enabled": true,
+  "mcp_tool_result_max_chars": 12000,
+  "mcp_install_confirm": true,
+  "memory": {
+    "enabled": true,
+    "strategy": "hybrid",
+    "context_char_budget": 80000,
+    "keep_recent_messages": 16,
+    "summarize_with_llm": true,
+    "compact_tool_results": true,
+    "tool_result_keep_chars": 1200,
+    "persist_long_term": true,
+    "long_term_path": "workspace/memory.md",
+    "extract_long_term_on_compress": true,
+    "long_term_max_chars": 12000
+  }
+}

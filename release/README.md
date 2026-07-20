@@ -1,0 +1,121 @@
+# Portable Agent PRO
+
+闭源通用型便携 Windows 智能体（C# 二进制），与源码版 `D:\AGENT` 配套。它可协助处理信息、写作、学习、代码、文件与本地系统等任务，并可从 U 盘免安装运行。
+
+## 能力
+
+- OpenAI 兼容对话 + 多轮工具调用
+- Skills（`skills\*\SKILL.md`）
+- **MCP stdio 客户端**（动态工具）
+- **从 GitHub 一键安装 MCP**（`/mcp install <url>` 或让模型调用 `mcp_install_github`）
+- 内置文件/PowerShell/网页检索工具
+- 结构化记忆、上下文压缩、工具去重和任务情节归档
+- **演化内核**：本地工具工厂、验证/激活/退役、结果反思，以及受控的便携副本创建
+
+## 演化内核
+
+智能体的“学习”是可审计的经验积累，不会自行改写主程序或传播私密数据：
+
+- `tool_create_powershell` 创建本地 PowerShell **草稿工具**。脚本约定接收 `param([string]$InputJson)`。
+- `tool_verify` 以 JSON 输入执行受控测试；仅通过测试的工具可用 `tool_activate` 激活；`tool_deactivate` 可立即退役回滚。
+- `tool_run` 只能运行已激活工具，`tool_list` 查看所有工具状态。
+- `evolution_record_outcome` 记录任务/工具/假设的结果、证据、经验与置信度；`evolution_list_outcomes` 用于回顾这些经验。
+- `agent_create_copy` 创建干净的便携副本。默认不复制 API 配置、长期记忆、日志、MCP 下载内容和结果记录；只复制运行包、Skills、配置模板与已激活的本地工具。
+
+每一次创建、验证、激活、退役和复制都需要用户确认。对于复杂或高影响任务，系统提示会要求模型先提出多个可行方案，再选择最小且可回滚的实验。
+
+## 能力学习
+
+当用户说“学习如何做饭”“掌握某个框架”或“获得处理某类问题的能力”时，智能体会使用能力卡，而不是只保存一段聊天摘要：
+
+1. `learning_start` 定义主题与可验证目标；随后用 `web_search`、`fetch_url`、本地文件或用户观察收集资料。
+2. `learning_record_evidence` 保存来源及其支持的结论；`learning_record_experiment` 保存实验、模拟、工具测试或用户观察，以及验证方式。
+3. 如需工具，先复用现有工具；再按需记录 MCP、Skill 或本地工具。下载 MCP 或激活自制工具仍须确认。
+4. 只有同时具有来源证据和已验证实验，`learning_finalize` 才会将能力标为 `validated`；会保存知识、步骤、局限与置信度。
+5. `learning_recall` 与 `learning_list` 让后续任务复用能力卡。
+
+能力卡位于 `learning\capabilities\`。智能体不会把桌面研究冒充为现实世界实验；例如“做饭”的口味和实际操作必须由用户观察或其他真实证据验证。
+
+## 目录说明
+
+| 路径 | 说明 |
+|------|------|
+| `src\` | 开发源码（**不要**随 U 盘用户包分发） |
+| `scripts\build-release.ps1` | 编译并生成闭源 `release\` 包 |
+| `release\` | ★ 真正可拷贝分发的闭源运行包（无 .cs） |
+| `assets\` | 打进 release 的默认配置/skill 模板 |
+
+## 构建闭源包
+
+要求：已安装 .NET 8 SDK。
+
+```powershell
+cd D:\AGENT-PRO
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
+```
+
+成功后使用：
+
+```text
+D:\AGENT-PRO\release\
+  PortableAgent.exe
+  McpEchoServer.exe
+  start-agent.bat
+  configure-api.bat
+  health-check.bat
+  config\
+  skills\
+  workspace\
+  mcp\
+  logs\
+```
+
+## 使用
+
+1. 进入 `release`，双击 `configure-api.bat` 填写 API。
+2. 双击 `start-agent.bat`。
+3. MCP 示例（内置 echo server，需在 `config\mcp.json` 启用，构建脚本会写入示例）：
+
+```text
+/mcp list
+/mcp tools
+```
+
+从 GitHub 安装：
+
+```text
+/mcp install https://github.com/owner/repo
+```
+
+或直接对话：
+
+```text
+帮我从 https://github.com/owner/repo 安装这个 MCP 服务器
+```
+
+## MCP 说明
+
+- 首期仅支持 **stdio** transport。
+- 工具名映射：`mcp__<server>__<tool>`。
+- GitHub 安装会下载 zip 到 `mcp\<name>\`，尝试识别 Node/Python/.NET 启动方式，并写入 `config\mcp.json`。
+- 运行 npm/Python MCP **需要本机已安装对应运行时**（Node/Python）；缺失时会给出明确错误。
+- 安装第三方仓库等于执行第三方代码，默认需要确认。
+
+## 编码
+
+- Windows Terminal 等环境：UTF-8
+- 传统黑窗口：系统代码页（中文一般为 GBK）
+- 可用环境变量强制：`AGENT_FORCE_UTF8=1` / `AGENT_FORCE_SYSTEM_CP=1`
+
+## 与开源版差异
+
+| | 开源 `D:\AGENT` | PRO `release\` |
+|--|-----------------|----------------|
+| 实现 | PowerShell 源码 | C# 闭源 exe |
+| MCP | 无 | 有 |
+| GitHub 装 MCP | 无 | 有 |
+| 分发 | 整夹脚本 | 仅 release 二进制+数据 |
+
+## 许可
+
+见 `LICENSE.txt`（专有闭源许可）。源码仅供你本地构建，不随 release 分发。

@@ -1,0 +1,10 @@
+Portable Agent PRO
+Copyright (c) 2026. All rights reserved.
+
+This software is proprietary and closed-source.
+
+You may use the compiled binaries for your own purposes on devices you control.
+You may not redistribute the source code (none is provided in the release package),
+rebrand and resell this product, or remove this notice without written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "echo": {
+      "enabled": true,
+      "transport": "stdio",
+      "command": "${AGENT_ROOT}/McpEchoServer.exe",
+      "args": [],
+      "env": {},
+      "cwd": null,
+      "source": {
+        "type": "bundled",
+        "package": "McpEchoServer"
+      }
+    }
+  }
+}

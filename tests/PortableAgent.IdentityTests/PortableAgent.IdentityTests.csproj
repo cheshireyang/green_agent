@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\PortableAgent\Core\AgentConfig.cs" Link="Core\AgentConfig.cs" />
+    <Compile Include="..\..\src\PortableAgent\Core\AgentPaths.cs" Link="Core\AgentPaths.cs" />
+    <Compile Include="..\..\src\PortableAgent\Memory\MemorySettings.cs" Link="Memory\MemorySettings.cs" />
+    <Compile Include="..\..\src\PortableAgent\Skills\SkillLoader.cs" Link="Skills\SkillLoader.cs" />
+  </ItemGroup>
+</Project>

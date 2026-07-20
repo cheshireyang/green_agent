@@ -1,0 +1,21 @@
+# Build products and retained publish artifacts
+/artifacts/
+/**/bin/
+/**/obj/
+
+# Runtime configuration and state: may contain credentials or personal data
+/release/config/settings.json
+/release/config/mcp.json
+/release/logs/*
+!/release/logs/README.txt
+/release/memory/
+/release/learning/
+/release/evolution/
+/release/mcp/*
+!/release/mcp/.gitkeep
+/release/workspace/*
+!/release/workspace/README.txt
+
+# Editor and operating-system noise
+.DS_Store
+Thumbs.db
