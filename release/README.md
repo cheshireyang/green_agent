@@ -74,8 +74,20 @@ D:\AGENT-PRO\release\
 
 ## 使用
 
-1. 进入 `release`，双击 `configure-api.bat` 填写 API。
-2. 双击 `start-agent.bat`。
+### 1. 首次配置 API
+
+进入 `release`，双击 `configure-api.bat`（或在该目录执行 `PortableAgent.exe configure`），按提示完成：
+
+1. 选 `1` 使用云端 **OpenAI 兼容 API**；填写服务商提供的 Base URL、模型名和 API Key。直接按 Enter 会保留方括号中的现有值。
+2. 选 `2` 使用本机 Ollama 兼容接口；填写已安装的本地模型名，无需云端 API Key。
+3. 选择是否启用 MCP；不确定时保留默认值即可。
+
+配置会保存到当前 U 盘的 `config\settings.json`。API Key 不会写入 Git，也不应复制、提交或发送给他人。若要更换服务商，可再次运行 `configure-api.bat`，或在退出程序后编辑该文件。
+
+### 2. 验证并启动
+
+1. 双击 `health-check.bat`；云端 API 应显示 `api_key: configured`。本地 Ollama 地址则无需 Key。
+2. 双击 `start-agent.bat`，然后直接输入任务。
 3. MCP 示例（内置 echo server，需在 `config\mcp.json` 启用，构建脚本会写入示例）：
 
 ```text
