@@ -316,7 +316,7 @@ public sealed class FactStore
         {
             sb.AppendLine(JsonSerializer.Serialize(f, JsonOptions.Compact));
         }
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, sb.ToString());
     }
 
     public static string NormalizeKey(string key)

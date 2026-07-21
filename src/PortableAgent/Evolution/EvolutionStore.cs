@@ -53,7 +53,7 @@ public sealed class EvolutionStore
 
         Directory.CreateDirectory(dir);
         var scriptPath = Path.Combine(dir, "tool.ps1");
-        File.WriteAllText(scriptPath, script, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(scriptPath, script);
         var manifest = new CustomToolManifest
         {
             Name = safeName,
@@ -277,7 +277,7 @@ public sealed class EvolutionStore
     {
         var path = ManifestPath(manifest.Name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, JsonSerializer.Serialize(manifest, JsonOptions.WriteIndented), new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(manifest, JsonOptions.WriteIndented));
     }
 
     private string ToolDirectory(string safeName) => Path.Combine(_paths.CustomToolsDir, safeName);

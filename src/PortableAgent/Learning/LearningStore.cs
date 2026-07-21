@@ -332,7 +332,7 @@ public sealed class LearningStore
     private void Save(CapabilityCard card)
     {
         Directory.CreateDirectory(_paths.CapabilitiesDir);
-        File.WriteAllText(CardPath(card.Id), JsonSerializer.Serialize(card, JsonOptions.WriteIndented), new UTF8Encoding(false));
+        AtomicFile.WriteAllText(CardPath(card.Id), JsonSerializer.Serialize(card, JsonOptions.WriteIndented));
     }
 
     private string CardPath(string id) => Path.Combine(_paths.CapabilitiesDir, id + ".json");

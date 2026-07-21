@@ -22,6 +22,14 @@ var clone = Path.Combine(Path.GetTempPath(), "portable-agent-clone-" + Guid.NewG
 
 try
 {
+    var atomicDirectory = Path.Combine(root, "atomic");
+    var atomicPath = Path.Combine(atomicDirectory, "state.json");
+    Directory.CreateDirectory(atomicDirectory);
+    File.WriteAllText(atomicPath, "old-state");
+    AtomicFile.WriteAllText(atomicPath, "new-state");
+    Assert(File.ReadAllText(atomicPath) == "new-state", "atomic write should replace the whole previous state");
+    Assert(!Directory.EnumerateFiles(atomicDirectory, ".state.json.*.tmp").Any(), "atomic write should not leave a temporary state file after success");
+
     var systemPrompt = SkillLoader.FormatSystemPrompt("general portable agent", root, Array.Empty<SkillInfo>(), true);
     Assert(systemPrompt.Contains("imagine two or more viable approaches", StringComparison.Ordinal), "system prompt should require imagination before high-impact work");
     Assert(systemPrompt.Contains("tool_verify", StringComparison.Ordinal), "system prompt should require tool verification before activation");

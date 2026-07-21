@@ -56,7 +56,7 @@ public sealed class LongTermMemoryStore
         {
             body = body[^_settings.LongTermMaxChars..];
         }
-        File.WriteAllText(path, body + Environment.NewLine, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, body + Environment.NewLine);
     }
 
     public void Clear()
@@ -96,7 +96,7 @@ public sealed class LongTermMemoryStore
             if (cut > 0) text = "...[older memory truncated]...\n" + text[(cut + 1)..];
         }
 
-        File.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, text);
     }
 
     public string FormatForSystemPrompt()

@@ -715,7 +715,7 @@ public static class BuiltinTools
         var exists = File.Exists(path);
         var oldText = exists ? File.ReadAllText(path) : "";
         if (exists && oldText == content) return $"unchanged {path}";
-        File.WriteAllText(path, content, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, content);
         return exists ? $"wrote {path} (updated)" : $"wrote {path} (created)";
     }
 

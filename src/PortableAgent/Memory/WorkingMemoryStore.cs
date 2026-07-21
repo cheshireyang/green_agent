@@ -69,7 +69,7 @@ public sealed class WorkingMemoryStore
         _state.UpdatedAt = DateTime.UtcNow.ToString("o");
         var path = ResolvePath();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, JsonSerializer.Serialize(_state, JsonOptions.WriteIndented), new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(_state, JsonOptions.WriteIndented));
     }
 
     public void Update(string? goal = null, string? status = null, IEnumerable<string>? findings = null, IEnumerable<string>? next = null, IEnumerable<string>? questions = null)

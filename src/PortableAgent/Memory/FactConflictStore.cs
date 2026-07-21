@@ -213,6 +213,6 @@ public sealed class FactConflictStore
         var sb = new StringBuilder();
         foreach (var c in all)
             sb.AppendLine(JsonSerializer.Serialize(c, JsonOptions.Compact));
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, sb.ToString());
     }
 }

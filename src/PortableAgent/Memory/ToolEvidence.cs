@@ -44,7 +44,7 @@ public static class ToolEvidenceFolder
                 var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(toolName + argsJson + result.Length)))[..10].ToLowerInvariant();
                 var file = Path.Combine(dir, $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Sanitize(toolName)}-{hash}.txt");
                 var header = $"tool={toolName}\nargs={argsJson}\n---\n";
-                File.WriteAllText(file, header + result, new UTF8Encoding(false));
+                AtomicFile.WriteAllText(file, header + result);
                 evidencePath = file;
             }
             catch

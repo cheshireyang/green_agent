@@ -68,7 +68,7 @@ public sealed class AgentConfig
     {
         paths.EnsureLayout();
         var json = JsonSerializer.Serialize(config, JsonOptions.WriteIndented);
-        File.WriteAllText(paths.SettingsPath, json);
+        AtomicFile.WriteAllText(paths.SettingsPath, json);
     }
 }
 

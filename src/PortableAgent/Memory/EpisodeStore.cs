@@ -53,7 +53,7 @@ public sealed class EpisodeStore
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, episode.Id + ".json");
         var json = JsonSerializer.Serialize(episode, JsonOptions.WriteIndented);
-        File.WriteAllText(path, json, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, json);
 
         // Also keep a readable markdown twin.
         var md = Path.Combine(dir, episode.Id + ".md");
@@ -64,7 +64,7 @@ public sealed class EpisodeStore
             $"{episode.Summary}\n\n" +
             $"Status: {episode.Status}\n" +
             $"Tags: {string.Join(", ", episode.Tags)}\n";
-        File.WriteAllText(md, body, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(md, body);
 
         PruneOld(40);
     }

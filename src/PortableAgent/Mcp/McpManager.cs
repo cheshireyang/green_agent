@@ -214,7 +214,7 @@ public sealed class McpManager : IAsyncDisposable
     {
         Directory.CreateDirectory(_paths.ConfigDir);
         var json = JsonSerializer.Serialize(_root, JsonOptions.WriteIndented);
-        File.WriteAllText(_paths.McpConfigPath, json);
+        AtomicFile.WriteAllText(_paths.McpConfigPath, json);
     }
 
     private async Task DisposeClientsAsync()
