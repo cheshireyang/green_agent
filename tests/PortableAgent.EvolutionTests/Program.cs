@@ -25,6 +25,7 @@ try
     Assert(systemPrompt.Contains("tool_verify", StringComparison.Ordinal), "system prompt should require tool verification before activation");
     Assert(systemPrompt.Contains("agent_create_copy", StringComparison.Ordinal), "system prompt should describe controlled reproduction");
     Assert(systemPrompt.Contains("learning_start", StringComparison.Ordinal), "system prompt should define the learning workflow");
+    Assert(systemPrompt.Contains("learning_record_application", StringComparison.Ordinal), "system prompt should require outcome feedback after applying a learned capability");
     Assert(systemPrompt.Contains("real-world verification", StringComparison.Ordinal), "system prompt should prevent invented physical experiments");
 
     var paths = new AgentPaths(root);
@@ -59,7 +60,7 @@ try
     foreach (var expected in new[]
              {
                  "learning_start", "learning_record_evidence", "learning_record_experiment",
-                 "learning_record_tool", "learning_finalize", "learning_recall", "learning_list"
+                 "learning_record_tool", "learning_finalize", "learning_recall", "learning_list", "learning_record_application"
              })
     {
         Assert(names.Contains(expected), "missing learning tool definition: " + expected);
@@ -130,6 +131,26 @@ try
     var learningRecall = await BuiltinTools.InvokeAsync("learning_recall", Json("""{"query":"cooking"}"""), ctx, CancellationToken.None);
     Assert(learningRecall.Contains("cooking_basics", StringComparison.Ordinal), "validated capability should be available for later recall");
     Assert(learningRecall.Contains("safe cooking", StringComparison.Ordinal), "recall should retain durable learned knowledge");
+
+    var learningApplication = await BuiltinTools.InvokeAsync("learning_record_application", Json("""
+        {"id":"cooking_basics","outcome":"failure","evidence":"user reported that the first dish was undercooked","lesson":"add a thermometer check before serving","verified":true}
+        """), ctx, CancellationToken.None);
+    Assert(learningApplication.Contains("needs_review", StringComparison.OrdinalIgnoreCase), "a verified failed application should require capability review");
+
+    var prematureRevalidation = await BuiltinTools.InvokeAsync("learning_finalize", Json("""
+        {"id":"cooking_basics","knowledge":"safe cooking requires source-backed temperature guidance","procedure":"choose recipe; cross-check safety; cook; verify temperature","limitations":"taste and physical execution require user validation","confidence":0.85}
+        """), ctx, CancellationToken.None);
+    Assert(prematureRevalidation.Contains("fresh verified experiment", StringComparison.OrdinalIgnoreCase), "a failed capability must not revalidate without a new experiment");
+
+    var revalidationExperiment = await BuiltinTools.InvokeAsync("learning_record_experiment", Json("""
+        {"id":"cooking_basics","method":"cook a second meal and measure its internal temperature","result":"temperature check completed before serving","verification":"user confirmed the thermometer reading","verified":true}
+        """), ctx, CancellationToken.None);
+    Assert(revalidationExperiment.Contains("experiment recorded", StringComparison.OrdinalIgnoreCase), "a revised capability should accept a fresh verified experiment");
+
+    var revalidatedLearning = await BuiltinTools.InvokeAsync("learning_finalize", Json("""
+        {"id":"cooking_basics","knowledge":"safe cooking requires source-backed temperature guidance and a thermometer check","procedure":"choose recipe; cross-check safety; cook; verify temperature before serving","limitations":"taste remains subjective","confidence":0.9}
+        """), ctx, CancellationToken.None);
+    Assert(revalidatedLearning.Contains("capability validated", StringComparison.OrdinalIgnoreCase), "a reviewed capability should revalidate after a fresh experiment");
 
     var copy = await BuiltinTools.InvokeAsync("agent_create_copy", Json($$"""
         {"target_path":"{{clone.Replace("\\", "\\\\")}}"}

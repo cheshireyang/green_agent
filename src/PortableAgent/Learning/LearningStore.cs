@@ -29,6 +29,15 @@ public sealed class LearningToolUse
     public string Note { get; set; } = "";
 }
 
+public sealed class LearningApplication
+{
+    public string Outcome { get; set; } = "";
+    public string Evidence { get; set; } = "";
+    public string Lesson { get; set; } = "";
+    public bool Verified { get; set; }
+    public string RecordedAt { get; set; } = "";
+}
+
 public sealed class CapabilityCard
 {
     public string Id { get; set; } = "";
@@ -40,6 +49,8 @@ public sealed class CapabilityCard
     public List<LearningEvidence> Evidence { get; set; } = new();
     public List<LearningExperiment> Experiments { get; set; } = new();
     public List<LearningToolUse> Tools { get; set; } = new();
+    public List<LearningApplication> Applications { get; set; } = new();
+    public int VerifiedExperimentsAtReview { get; set; }
     public string Knowledge { get; set; } = "";
     public string Procedure { get; set; } = "";
     public string Limitations { get; set; } = "";
@@ -115,12 +126,44 @@ public sealed class LearningStore
         return $"tool recorded: {card.Id}/{name.Trim()}";
     }
 
+    public string RecordApplication(string id, string outcome, string evidence, string lesson, bool verified)
+    {
+        var card = Load(id, out var error);
+        if (card is null) return error;
+        var safeOutcome = (outcome ?? "").Trim().ToLowerInvariant();
+        if (safeOutcome is not ("success" or "partial" or "failure"))
+            return "outcome must be success, partial, or failure.";
+        if (string.IsNullOrWhiteSpace(evidence) || string.IsNullOrWhiteSpace(lesson))
+            return "evidence and lesson are required.";
+
+        card.Applications.Add(new LearningApplication
+        {
+            Outcome = safeOutcome,
+            Evidence = evidence.Trim(),
+            Lesson = lesson.Trim(),
+            Verified = verified,
+            RecordedAt = DateTime.UtcNow.ToString("o")
+        });
+
+        if (verified && card.Status == "validated" && safeOutcome is "partial" or "failure")
+        {
+            card.Status = "needs_review";
+            card.VerifiedExperimentsAtReview = card.Experiments.Count(item => item.Verified);
+            card.Confidence = Math.Min(card.Confidence, 0.5);
+        }
+
+        TouchAndSave(card);
+        return $"application recorded: {card.Id}; status={card.Status}; verified={verified}";
+    }
+
     public string Finalize(string id, string knowledge, string procedure, string limitations, double confidence)
     {
         var card = Load(id, out var error);
         if (card is null) return error;
         if (card.Evidence.Count == 0) return "Capability cannot be validated without source-backed evidence.";
         if (!card.Experiments.Any(item => item.Verified)) return "Capability cannot be validated without a verified experiment or user-observed result.";
+        if (card.Status == "needs_review" && card.Experiments.Count(item => item.Verified) <= card.VerifiedExperimentsAtReview)
+            return "Capability needs a fresh verified experiment after its latest failed or partial application.";
         if (string.IsNullOrWhiteSpace(knowledge) || string.IsNullOrWhiteSpace(procedure)) return "knowledge and procedure are required.";
 
         card.Knowledge = knowledge.Trim();
@@ -128,6 +171,7 @@ public sealed class LearningStore
         card.Limitations = limitations?.Trim() ?? "";
         card.Confidence = Math.Clamp(confidence, 0, 1);
         card.Status = "validated";
+        card.VerifiedExperimentsAtReview = 0;
         TouchAndSave(card);
         return $"capability validated: {card.Id}";
     }
@@ -144,14 +188,14 @@ public sealed class LearningStore
             .ToList();
         if (matches.Count == 0) return "No learned capability matches.";
         return string.Join("\n\n", matches.Select(card =>
-            $"[{card.Status}] {card.Id}: {card.Topic}\ngoal: {card.Goal}\nknowledge: {card.Knowledge}\nprocedure: {card.Procedure}\nlimitations: {card.Limitations}\nconfidence: {card.Confidence:0.00}\nevidence: {card.Evidence.Count}; verified_experiments: {card.Experiments.Count(e => e.Verified)}; tools: {card.Tools.Count}"));
+            $"[{card.Status}] {card.Id}: {card.Topic}\ngoal: {card.Goal}\nknowledge: {card.Knowledge}\nprocedure: {card.Procedure}\nlimitations: {card.Limitations}\nconfidence: {card.Confidence:0.00}\nevidence: {card.Evidence.Count}; verified_experiments: {card.Experiments.Count(e => e.Verified)}; tools: {card.Tools.Count}; applications: {card.Applications.Count}"));
     }
 
     public string List()
     {
         var cards = LoadAll().OrderByDescending(card => card.UpdatedAt, StringComparer.Ordinal).ToList();
         if (cards.Count == 0) return "No capability cards.";
-        return string.Join("\n", cards.Select(card => $"- {card.Id}: {card.Status}; {card.Topic}; evidence={card.Evidence.Count}; verified_experiments={card.Experiments.Count(e => e.Verified)}"));
+        return string.Join("\n", cards.Select(card => $"- {card.Id}: {card.Status}; {card.Topic}; evidence={card.Evidence.Count}; verified_experiments={card.Experiments.Count(e => e.Verified)}; applications={card.Applications.Count}"));
     }
 
     private CapabilityCard? Load(string id, out string error)
@@ -179,6 +223,7 @@ public sealed class LearningStore
             card.Evidence ??= new();
             card.Experiments ??= new();
             card.Tools ??= new();
+            card.Applications ??= new();
             return card;
         }
         catch (Exception ex)
@@ -202,6 +247,7 @@ public sealed class LearningStore
                     card.Evidence ??= new();
                     card.Experiments ??= new();
                     card.Tools ??= new();
+                    card.Applications ??= new();
                     cards.Add(card);
                 }
             }

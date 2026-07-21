@@ -378,6 +378,19 @@ public static class BuiltinTools
                 },
                 required = new[] { "id", "name", "kind", "status" }
             }),
+            Def("learning_record_application", "Record a real application outcome. A verified partial or failed outcome sends a validated capability back to review.", new
+            {
+                type = "object",
+                properties = new
+                {
+                    id = new { type = "string" },
+                    outcome = new { type = "string", description = "success | partial | failure" },
+                    evidence = new { type = "string", description = "Tool output or user-observed result." },
+                    lesson = new { type = "string" },
+                    verified = new { type = "boolean", description = "True only when the outcome is supported by tool or user evidence." }
+                },
+                required = new[] { "id", "outcome", "evidence", "lesson", "verified" }
+            }),
             Def("learning_finalize", "Validate and store a capability after source-backed evidence and a verified experiment exist.", new
             {
                 type = "object",
@@ -467,6 +480,7 @@ public static class BuiltinTools
                 "learning_record_evidence" => RecordLearningEvidence(args, ctx),
                 "learning_record_experiment" => RecordLearningExperiment(args, ctx),
                 "learning_record_tool" => RecordLearningTool(args, ctx),
+                "learning_record_application" => RecordLearningApplication(args, ctx),
                 "learning_finalize" => FinalizeLearning(args, ctx),
                 "learning_recall" => Learning(ctx).Recall(GetString(args, "query") ?? "", GetInt(args, "max_results", 8)),
                 "learning_list" => Learning(ctx).List(),
@@ -622,6 +636,17 @@ public static class BuiltinTools
             GetString(args, "kind") ?? "",
             GetString(args, "status") ?? "",
             GetString(args, "note") ?? "");
+    }
+
+    private static string RecordLearningApplication(JsonElement args, ToolContext ctx)
+    {
+        if (!ctx.Config.AllowWrite) return "Writing is disabled (allow_write=false).";
+        return Learning(ctx).RecordApplication(
+            GetString(args, "id") ?? "",
+            GetString(args, "outcome") ?? "",
+            GetString(args, "evidence") ?? "",
+            GetString(args, "lesson") ?? "",
+            GetBool(args, "verified", false));
     }
 
     private static string FinalizeLearning(JsonElement args, ToolContext ctx)
