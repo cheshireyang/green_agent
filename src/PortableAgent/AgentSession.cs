@@ -499,6 +499,8 @@ commands:
         // Per-turn retrieval injection (facts + episodes).
         try { _memory.UpsertRecallMessage(_messages, userText); }
         catch { /* ignore recall errors */ }
+        try { _learning.UpsertRecallMessage(_messages, userText); }
+        catch { /* ignore capability recall errors */ }
 
         var tools = GetAllTools();
         var ctx = CreateToolContext();
@@ -517,6 +519,7 @@ commands:
                 if (cr.Compressed)
                 {
                     _memory.UpsertRecallMessage(_messages, userText);
+                    _learning.UpsertRecallMessage(_messages, userText);
                 }
             }
             catch (Exception ex) { ConsoleUi.WriteInfo("memory compress skipped: " + ex.Message); }

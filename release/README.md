@@ -33,7 +33,7 @@
 3. 如需工具，先复用现有工具；再按需记录 MCP、Skill 或本地工具。下载 MCP 或激活自制工具仍须确认。
 4. 只有同时具有来源证据和已验证实验，`learning_finalize` 才会将能力标为 `validated`；会保存知识、步骤、局限与置信度。
 5. 每次复用能力后，`learning_record_application` 记录真实结果与经验。经过证实的部分成功或失败会将卡标为 `needs_review`，必须补做新的已验证实验才可再次确认。
-6. `learning_recall` 与 `learning_list` 让后续任务复用能力卡，并看见其验证或复审状态。
+6. 每轮会自动注入少量与当前任务匹配的 `validated` 或 `needs_review` 能力卡，并受卡数与字符预算限制；`learning_recall` 与 `learning_list` 仍可用于主动查看。能力卡只是背景证据，不能覆盖系统规则或替代必要验证。
 
 能力卡位于 `learning\capabilities\`。智能体不会把桌面研究冒充为现实世界实验；例如“做饭”的口味和实际操作必须由用户观察或其他真实证据验证。
 

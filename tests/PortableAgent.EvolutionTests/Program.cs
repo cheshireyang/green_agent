@@ -1,5 +1,7 @@
 using System.Text.Json;
 using PortableAgent.Core;
+using PortableAgent.Learning;
+using PortableAgent.Llm;
 using PortableAgent.Mcp;
 using PortableAgent.Skills;
 using PortableAgent.Tools;
@@ -26,6 +28,7 @@ try
     Assert(systemPrompt.Contains("agent_create_copy", StringComparison.Ordinal), "system prompt should describe controlled reproduction");
     Assert(systemPrompt.Contains("learning_start", StringComparison.Ordinal), "system prompt should define the learning workflow");
     Assert(systemPrompt.Contains("learning_record_application", StringComparison.Ordinal), "system prompt should require outcome feedback after applying a learned capability");
+    Assert(systemPrompt.Contains("relevant capability cards are injected automatically", StringComparison.OrdinalIgnoreCase), "system prompt should explain automatic capability recall");
     Assert(systemPrompt.Contains("real-world verification", StringComparison.Ordinal), "system prompt should prevent invented physical experiments");
 
     var paths = new AgentPaths(root);
@@ -151,6 +154,16 @@ try
         {"id":"cooking_basics","knowledge":"safe cooking requires source-backed temperature guidance and a thermometer check","procedure":"choose recipe; cross-check safety; cook; verify temperature before serving","limitations":"taste remains subjective","confidence":0.9}
         """), ctx, CancellationToken.None);
     Assert(revalidatedLearning.Contains("capability validated", StringComparison.OrdinalIgnoreCase), "a reviewed capability should revalidate after a fresh experiment");
+
+    var capabilityRecall = new LearningStore(paths);
+    var recallMessages = new List<ChatMessage> { new() { Role = "system", Content = "base system prompt" } };
+    capabilityRecall.UpsertRecallMessage(recallMessages, "plan another cooking meal", 2, 900);
+    var injectedCapability = recallMessages.Single(message => message.Role == "system" && (message.Content?.ToString() ?? "").StartsWith("## Recalled capabilities", StringComparison.Ordinal));
+    var injectedText = injectedCapability.Content?.ToString() ?? "";
+    Assert(injectedText.Contains("[validated] cooking_basics", StringComparison.Ordinal), "matching validated capabilities should be injected for the current task");
+    Assert(injectedText.Contains("background evidence only", StringComparison.Ordinal), "injected capability cards should be treated as data rather than instructions");
+    capabilityRecall.UpsertRecallMessage(recallMessages, "plan another cooking meal", 2, 900);
+    Assert(recallMessages.Count(message => message.Role == "system" && (message.Content?.ToString() ?? "").StartsWith("## Recalled capabilities", StringComparison.Ordinal)) == 1, "automatic capability recall should replace stale recall instead of accumulating messages");
 
     var copy = await BuiltinTools.InvokeAsync("agent_create_copy", Json($$"""
         {"target_path":"{{clone.Replace("\\", "\\\\")}}"}
