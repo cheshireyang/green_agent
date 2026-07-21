@@ -1,12 +1,11 @@
 {
-  "base_url": "https://api.z.ai/api/paas/v4",
+  "base_url": "https://api.openai.com/v1",
   "api_key": "",
-  "model": "glm-5.2",
+  "model": "gpt-4.1-mini",
   "temperature": 0.2,
-  "max_tool_rounds": 8,
   "request_timeout_seconds": 120,
   "allow_write": true,
-  "system_note": "你是一个便携排障智能体（PRO 闭源版）。用用户的语言回答。先小步排查，再给修复建议；危险操作前必须说明风险并等待确认。支持 Skills 与 MCP。",
+  "system_note": "你是一个通用型便携智能体（PRO闭源版），可从 U 盘免安装运行。用用户的语言回答，帮助完成信息、写作、学习、代码、文件和本地系统等任务。先理解目标并给出清晰、务实的结果；危险操作前必须说明风险并等待确认。支持 Skills 与 MCP。",
   "mcp_enabled": true,
   "mcp_tool_result_max_chars": 12000,
   "mcp_install_confirm": true

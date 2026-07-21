@@ -90,39 +90,13 @@ static string? GetArg(string[] args, string name)
 static int RunConfigure(AgentPaths paths)
 {
     var config = AgentConfig.LoadOrCreate(paths);
-    Console.WriteLine("Configure Portable Agent PRO API");
-    Console.WriteLine("1. OpenAI-compatible cloud API");
-    Console.WriteLine("2. Local Ollama-compatible API");
-    Console.Write("Choice [1]: ");
-    var choice = Console.ReadLine();
-    if (choice == "2")
+    Console.WriteLine("Configure an OpenAI-compatible API");
+    Console.WriteLine("Enter the Base URL, API Key, and model from your provider.");
+    ApiConfigurationWizard.Configure(config, prompt =>
     {
-        config.BaseUrl = "http://127.0.0.1:11434/v1";
-        Console.Write($"Model [{config.Model}]: ");
-        var model = Console.ReadLine();
-        if (!string.IsNullOrWhiteSpace(model)) config.Model = model!;
-        config.ApiKey = config.ApiKey is { Length: > 0 } ? config.ApiKey : "ollama";
-    }
-    else
-    {
-        Console.Write($"Base URL [{config.BaseUrl}]: ");
-        var baseUrl = Console.ReadLine();
-        if (!string.IsNullOrWhiteSpace(baseUrl)) config.BaseUrl = baseUrl!.TrimEnd('/');
-        Console.Write($"Model [{config.Model}]: ");
-        var model = Console.ReadLine();
-        if (!string.IsNullOrWhiteSpace(model)) config.Model = model!;
-        Console.Write("API Key (leave empty to keep): ");
-        var key = Console.ReadLine();
-        if (!string.IsNullOrWhiteSpace(key)) config.ApiKey = key!;
-        Console.WriteLine("API key is stored in config\\settings.json on this drive.");
-    }
-
-    Console.Write($"Enable MCP? [{(config.McpEnabled ? "Y" : "N")}]: ");
-    var mcp = Console.ReadLine();
-    if (!string.IsNullOrWhiteSpace(mcp))
-    {
-        config.McpEnabled = mcp.StartsWith("y", StringComparison.OrdinalIgnoreCase) || mcp == "1";
-    }
+        Console.Write(prompt);
+        return Console.ReadLine();
+    });
 
     AgentConfig.Save(paths, config);
     Console.WriteLine("Saved config\\settings.json");

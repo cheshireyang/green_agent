@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\PortableAgent\Core\AtomicFile.cs" Link="Core\AtomicFile.cs" />
+    <Compile Include="..\..\src\PortableAgent\Core\ApiConfigurationWizard.cs" Link="Core\ApiConfigurationWizard.cs" />
     <Compile Include="..\..\src\PortableAgent\Core\AgentConfig.cs" Link="Core\AgentConfig.cs" />
     <Compile Include="..\..\src\PortableAgent\Core\AgentPaths.cs" Link="Core\AgentPaths.cs" />
     <Compile Include="..\..\src\PortableAgent\Memory\MemorySettings.cs" Link="Memory\MemorySettings.cs" />
